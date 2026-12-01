@@ -12,8 +12,9 @@ It runs a polite, phased reconnaissance (with scheduled pauses, to avoid degradi
 2. **WHOIS** — domain registration data.
 3. **Ports + version** — `nmap` in polite mode (`-T2`, rate limit and delay between probes) with safe (non-intrusive) scripts.
 4. **TLS** — certificate and validity for detected HTTPS ports.
-5. **Web** — HTTP headers, technology fingerprint (`whatweb`) and public files (`robots.txt`, `sitemap.xml`, `/.well-known/security.txt`).
-6. **Summary** — list of open ports.
+5. **Web** — HTTP headers, technology fingerprint (`whatweb`) and public files (`robots.txt`, `sitemap.xml`, `/.well-known/security.txt`), following redirects.
+6. **Surface mapping (passive)** — forms, input/query parameters, login endpoints and public WordPress REST routes (read-only; skips the `wp/v2/users` and `xmlrpc.php` endpoints the NASA brief marks out of scope).
+7. **Summary** — open ports plus a manual testing checklist (IDOR, injection, XSS, access control) that you perform by hand.
 
 It shows the completion percentage and saves everything to a timestamped `.txt` file.
 
