@@ -1,0 +1,17 @@
+# Scan results: do NOT push to a public repo
+# (they may contain data about real targets)
+recon_*.txt
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# System / editors
+.DS_Store
+*.swp
+.idea/
+.vscode/
