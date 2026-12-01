@@ -189,7 +189,7 @@ def http_get(url, timeout=15):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
-            return r.getcode(), r.geturl(), r.read(600000).decode("utf-8", "replace")
+            return r.getcode(), r.geturl(), r.read(2000000).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         body = ""
         try:
@@ -252,8 +252,13 @@ def map_surface(domain, f):
     if "wp-content" in body.lower() or "wordpress" in body.lower():
         try:
             _, _, wj = http_get(urllib.parse.urljoin(base, "/wp-json/"))
-            data = json.loads(wj)
-            routes = [r for r in data.get("routes", {}).keys() if "wp/v2/users" not in r]
+            try:
+                routes = list(json.loads(wj).get("routes", {}).keys())
+            except Exception:
+                # Large REST index can exceed the read cap and break JSON parsing;
+                # fall back to extracting route-like paths from the raw text.
+                routes = sorted(set(re.findall(r'"(/[a-z0-9][a-z0-9_.\-]*/[a-z0-9][a-z0-9_.\-/]*)"', wj)))
+            routes = [r for r in routes if "wp/v2/users" not in r]
             f.write(f"WordPress REST routes ({len(routes)} found, /wp/v2/users excluded by policy):\n")
             for r in routes[:60]:
                 f.write(f"  {r}\n")
